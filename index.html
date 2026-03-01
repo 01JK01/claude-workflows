@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Marketing Workflow Portal</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.9/babel.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:ui-sans-serif,system-ui,-apple-system,sans-serif;background:#1f2937;color:#f3f4f6;line-height:1.6}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const {useState} = React;
+
+const T = {
+  primary:"#2563eb", secondary:"#7c3aed", accent:"#ec4899",
+  surface:"#1f2937", surfaceLight:"#374151", text:"#f3f4f6",
+  textMuted:"#9ca3af", border:"#4b5563", success:"#10b981",
+  warning:"#f59e0b", error:"#ef4444"
+};
+
+const SS = {
+  New:{bg:"rgba(59,130,246,.2)",color:"#93c5fd"},
+  Review:{bg:"rgba(245,158,11,.2)",color:"#fcd34d"},
+  Approved:{bg:"rgba(16,184,129,.2)",color:"#86efac"},
+  Rejected:{bg:"rgba(239,68,68,.2)",color:"#fca5a5"}
+};
+
+const TC = {Design:"#ec4899",Content:"#10b981",Video:"#f59e0b",Strategy:"#6366f1",Documentation:"#8b5cf6"};
+
+const reqs = [
+  {id:1,t:"Website Down â Emergency",tp:"Website",st:"New",desc:"Critical: production website returning 500 errors. All hands needed.",tg:"Incident",tm:"Digital Marketing",pr:"Critical",dd:"ASAP",owner:"Digital Ops Lead",escalation:"VP Digital â CTO",sla:{standard:"N/A",urgent:"4 hours",critical:"1 hour"},raci:{r:"Digital Marketing",a:"Digital Ops Lead",c:"Tech Team, DevOps",i:"Channel Marketing, PR/Comms"}},
+  {id:2,t:"Content Error â Live Page",tp:"Content",st:"Review",desc:"Incorrect pricing/legal copy found on live product page. Needs immediate correction.",tg:"Fix",tm:"Content Team",pr:"High",dd:"Same day",owner:"Content Lead",escalation:"Dir. Content â Legal",sla:{standard:"2 business days",urgent:"Same day",critical:"2 hours"},raci:{r:"Content Team",a:"Content Lead",c:"Legal/Compliance, Product Marketing",i:"Channel Marketing"}},
+  {id:3,t:"New Web Page Request",tp:"Website",st:"New",desc:"Request for new landing page â includes design, copy, SEO, and QA before launch.",tg:"Build",tm:"Digital Marketing",pr:"Medium",dd:"2026-03-28",owner:"Digital Strategy Lead",escalation:"Dir. Digital â VP Marketing",sla:{standard:"10 business days",urgent:"5 business days",critical:"3 business days"},raci:{r:"Digital Marketing",a:"Digital Strategy Lead",c:"Creative, Content, SEO",i:"Channel Marketing, Product Marketing"}},
+  {id:4,t:"Edit Existing Page",tp:"Content",st:"Approved",desc:"Update existing web page content, images, or layout. Includes review and QA.",tg:"Update",tm:"Content Team",pr:"Medium",dd:"2026-03-15",owner:"Content Lead",escalation:"Dir. Content",sla:{standard:"5 business days",urgent:"2 business days",critical:"1 business day"},raci:{r:"Content Team",a:"Content Lead",c:"Digital Marketing, Legal",i:"Product Marketing"}},
+  {id:5,t:"New Campaign Launch",tp:"Strategy",st:"Review",desc:"Full campaign setup: strategy brief, creative assets, channel plan, tracking, and launch.",tg:"Campaign",tm:"Strategy",pr:"High",dd:"2026-04-01",owner:"Campaign Strategist",escalation:"Dir. Strategy â CMO",sla:{standard:"15 business days",urgent:"7 business days",critical:"5 business days"},raci:{r:"Strategy Team",a:"Campaign Strategist",c:"Creative, Content, Social, Data",i:"Ops, Legal/Compliance, PR/Comms"}},
+  {id:6,t:"New Email Build",tp:"Content",st:"New",desc:"Design and build a new email â template, copy, images, links, QA, and send.",tg:"Email",tm:"Relationship Marketing",pr:"Medium",dd:"2026-03-20",owner:"Email Marketing Lead",escalation:"Dir. Content",sla:{standard:"5 business days",urgent:"2 business days",critical:"1 business day"},raci:{r:"Relationship Marketing",a:"Email Marketing Lead",c:"Content, Creative, Legal",i:"Channel Marketing, Strategy"}},
+  {id:7,t:"Nurturing Campaign",tp:"Strategy",st:"New",desc:"Multi-touch automated nurture flow: strategy, content, build, test, and deploy.",tg:"Automation",tm:"Relationship Marketing",pr:"High",dd:"2026-04-10",owner:"Email Marketing Lead",escalation:"Dir. Content â Dir. Strategy",sla:{standard:"15 business days",urgent:"8 business days",critical:"5 business days"},raci:{r:"Relationship Marketing",a:"Email Marketing Lead",c:"Strategy, Content, Data Team",i:"Product Marketing, Ops"}},
+  {id:8,t:"SEO Analysis Request",tp:"Strategy",st:"Review",desc:"Full technical + content SEO audit with keyword research and recommendations.",tg:"SEO",tm:"Digital Marketing",pr:"Medium",dd:"2026-03-22",owner:"SEO Analyst",escalation:"Dir. Digital",sla:{standard:"7 business days",urgent:"3 business days",critical:"2 business days"},raci:{r:"Digital Marketing",a:"SEO Analyst",c:"Content Team, Tech Team",i:"Product Marketing, Strategy"}},
+  {id:9,t:"Design / Image Request",tp:"Design",st:"Approved",desc:"New creative assets: graphics, illustrations, photo edits, or branded templates.",tg:"Creative",tm:"Creative Team",pr:"Medium",dd:"2026-03-18",owner:"Creative Director",escalation:"VP Creative",sla:{standard:"5 business days",urgent:"2 business days",critical:"1 business day"},raci:{r:"Creative Team",a:"Creative Director",c:"Content, Strategy",i:"Channel Marketing, Social Media"}},
+  {id:10,t:"Data Issue / Report Bug",tp:"Data",st:"New",desc:"Analytics discrepancy, broken tracking, dashboard error, or data quality issue.",tg:"Data",tm:"Data Team",pr:"High",dd:"2026-03-14",owner:"Data Analytics Lead",escalation:"Dir. Digital â Dir. Ops",sla:{standard:"5 business days",urgent:"2 business days",critical:"Same day"},raci:{r:"Data Team",a:"Data Analytics Lead",c:"Digital Marketing, Tech",i:"Strategy, Ops"}},
+  {id:11,t:"Thought Leadership Update",tp:"Content",st:"Review",desc:"Executive blog post, whitepaper section, or byline article update.",tg:"Content",tm:"Content Team",pr:"Medium",dd:"2026-03-25",owner:"Content Lead",escalation:"Dir. Content â VP Marketing",sla:{standard:"7 business days",urgent:"3 business days",critical:"2 business days"},raci:{r:"Content Team",a:"Content Lead",c:"Strategy, PR/Comms, Legal",i:"Product Marketing"}},
+  {id:12,t:"Social Media Kit",tp:"Design",st:"New",desc:"Instagram, TikTok, LinkedIn asset package for upcoming campaign.",tg:"Social",tm:"Social Media",pr:"High",dd:"2026-03-20",owner:"Social Media Lead",escalation:"Dir. Content â VP Marketing",sla:{standard:"5 business days",urgent:"2 business days",critical:"1 business day"},raci:{r:"Social Media",a:"Social Media Lead",c:"Creative, Content, Legal",i:"Channel Marketing, PR/Comms"}},
+];
+
+const teams = [
+  {n:"Digital Marketing Strategy",m:"6 members",ic:"ð",lead:"David Kim",focus:"Campaign planning, SEO, paid media, web strategy",email:"digital-strategy@company.com"},
+  {n:"Channel Marketing",m:"8 members",ic:"ð¢",lead:"Rachel Adams",focus:"Partner programs, field marketing, events, co-marketing",email:"channel-mktg@company.com"},
+  {n:"Social Media",m:"5 members",ic:"ð±",lead:"Priya Patel",focus:"Social strategy, community management, influencer partnerships",email:"social@company.com"},
+  {n:"Relationship Marketing",m:"5 members",ic:"ð",lead:"Mike Torres",focus:"Email marketing, nurture flows, lifecycle campaigns, retention",email:"rel-mktg@company.com"},
+  {n:"Creative Team",m:"12 members",ic:"ð¨",lead:"Sarah Chen",focus:"Brand design, visual assets, style guidelines, templates",email:"creative@company.com"},
+  {n:"Content Team",m:"8 members",ic:"âï¸",lead:"James Liu",focus:"Copywriting, blog, email copy, thought leadership, web content",email:"content@company.com"},
+  {n:"Product Marketing",m:"6 members",ic:"ð",lead:"David Kim",focus:"Positioning, launches, competitive intel, sales enablement",email:"product-mktg@company.com"},
+  {n:"Data & Analytics",m:"4 members",ic:"ð",lead:"Lisa Wong",focus:"Reporting, attribution, audience insights, tracking/tagging",email:"data-analytics@company.com"},
+  {n:"Operations",m:"4 members",ic:"âï¸",lead:"Tom Harris",focus:"MarTech stack, process, vendor management, compliance tracking",email:"mktg-ops@company.com"},
+  {n:"Legal / Compliance",m:"3 members",ic:"âï¸",lead:"Nina Patel",focus:"Regulatory review, disclaimers, privacy, ad compliance",email:"legal-review@company.com"},
+];
+
+const glossary = [
+  {t:"RACI Matrix",d:"Responsible, Accountable, Consulted, Informed â framework for clarifying roles on any request or project."},
+  {t:"SLA (Service Level Agreement)",d:"Committed turnaround time for each request type across Standard, Urgent, and Critical priority tiers."},
+  {t:"Monday.com Board",d:"Project management workspace where all requests are tracked, assigned, prioritized, and routed through approval."},
+  {t:"Escalation Path",d:"The defined chain of contacts when a request is blocked, delayed beyond SLA, or needs executive override."},
+  {t:"Brand Guidelines",d:"Master document defining visual identity, tone of voice, and usage standards across all channels and touchpoints."},
+  {t:"Campaign Brief",d:"Strategic outline including objectives, target audience, messaging, timeline, budget, KPIs, and success metrics."},
+  {t:"Creative Assets",d:"Finished designs, copywriting, videos, and multimedia content that have passed review and are ready for deployment."},
+  {t:"Content Calendar",d:"Planned schedule of content, campaigns, and communications across all platforms â ensures alignment and prevents gaps."},
+  {t:"Stakeholder",d:"Any team member, department, or executive with approval authority or vested interest in a marketing initiative."},
+  {t:"KPIs",d:"Key Performance Indicators â quantitative metrics used to measure campaign effectiveness, engagement, and ROI."},
+  {t:"Nurture Flow",d:"Automated multi-touch email sequence designed to move prospects through the funnel based on behavior and scoring."},
+  {t:"Design System",d:"Unified set of reusable UI components, patterns, color tokens, and typography standards ensuring brand consistency."},
+  {t:"UTM Parameters",d:"Tracking tags added to URLs to measure campaign performance in analytics platforms (source, medium, campaign)."},
+  {t:"Deliverables",d:"Completed project outputs meeting specification, quality bar, and approval criteria â the final 'ship it' artifacts."},
+];
+
+function App() {
+  const [tab, setTab] = useState("requests");
+  const [search, setSearch] = useState("");
+  const [filter, setFilter] = useState(null);
+  const [sel, setSel] = useState(null);
+  const [hover, setHover] = useState(null);
+
+  const types = [...new Set(reqs.map(r => r.tp))].sort();
+  const filtered = reqs.filter(r =>
+    (!filter || r.tp === filter) &&
+    (r.t.toLowerCase().includes(search.toLowerCase()) ||
+     r.tp.toLowerCase().includes(search.toLowerCase()) ||
+     r.tm.toLowerCase().includes(search.toLowerCase()) ||
+     r.desc.toLowerCase().includes(search.toLowerCase()) ||
+     r.tg.toLowerCase().includes(search.toLowerCase()))
+  );
+
+  return (
+    <div style={{background:T.surface,color:T.text,minHeight:"100vh",fontFamily:"ui-sans-serif,system-ui,-apple-system,sans-serif",lineHeight:1.6}}>
+      {/* HEADER */}
+      <div style={{background:`linear-gradient(135deg,${T.primary} 0%,${T.secondary} 100%)`,padding:"2rem",boxShadow:"0 20px 25px rgba(0,0,0,.5)"}}>
+        <div style={{maxWidth:1400,margin:"0 auto"}}>
+          <h1 style={{fontSize:"2rem",fontWeight:700,marginBottom:".5rem",display:"flex",alignItems:"center",gap:".75rem"}}>
+            <span style={{width:40,height:40,borderRadius:"50%",background:"rgba(255,255,255,.15)",display:"inline-flex",alignItems:"center",justifyContent:"center",fontSize:"1.3rem"}}>â¡</span>
+            Digital Marketing Workflow Portal
+          </h1>
+          <p style={{color:"rgba(255,255,255,.85)",fontSize:".95rem",marginBottom:".25rem"}}>
+            Your single source of truth â find the right team, understand the process, route your request
+          </p>
+          <p style={{color:"rgba(255,255,255,.6)",fontSize:".85rem",marginBottom:"1.5rem"}}>
+            Powered by Claude AI Â· Proof of Concept
+          </p>
+          <div style={{display:"flex",gap:"1rem",borderBottom:"2px solid rgba(255,255,255,.2)"}}>
+            {[{k:"requests",l:"Request Portal"},{k:"directory",l:"Team Directory"},{k:"glossary",l:"Glossary"}].map(t=>(
+              <button key={t.k} onClick={()=>setTab(t.k)} style={{
+                background:"none",border:"none",color:tab===t.k?"#fff":"rgba(255,255,255,.7)",
+                padding:".75rem 1rem",fontSize:"1rem",fontWeight:500,cursor:"pointer",
+                borderBottom:tab===t.k?"3px solid #fff":"3px solid transparent",transition:"all .3s"
+              }}>{t.l}</button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* MAIN */}
+      <div style={{maxWidth:1400,margin:"0 auto",padding:"2rem"}}>
+
+        {/* REQUESTS */}
+        {tab==="requests" && <div>
+          <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",flexWrap:"wrap",gap:"1rem",marginBottom:"1rem"}}>
+            <input type="text" placeholder="Search by title, type, team, or keyword..." value={search} onChange={e=>setSearch(e.target.value)}
+              style={{background:T.surfaceLight,border:`2px solid ${T.border}`,borderRadius:8,padding:".75rem 1rem",fontSize:"1rem",color:T.text,flex:1,minWidth:200,maxWidth:450,outline:"none"}}/>
+            <span style={{color:T.textMuted,fontSize:".9rem"}}>{filtered.length} of {reqs.length} requests</span>
+          </div>
+          <div style={{display:"flex",gap:".5rem",flexWrap:"wrap",marginBottom:"2rem"}}>
+            {["All",...types].map(t=>(
+              <button key={t} onClick={()=>setFilter(t==="All"?null:t)} style={{
+                background:(t==="All"&&!filter)||filter===t?T.primary:T.surfaceLight,
+                border:`2px solid ${(t==="All"&&!filter)||filter===t?T.primary:T.border}`,
+                color:T.text,padding:".5rem 1rem",borderRadius:20,cursor:"pointer",fontSize:".9rem",transition:"all .3s"
+              }}>{t}</button>
+            ))}
+          </div>
+          <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(320px,1fr))",gap:"1.5rem"}}>
+            {filtered.map(r=>(
+              <div key={r.id} onClick={()=>setSel(r)} onMouseEnter={()=>setHover(r.id)} onMouseLeave={()=>setHover(null)}
+                style={{
+                  background:T.surfaceLight,border:`2px solid ${hover===r.id?T.primary:T.border}`,
+                  borderRadius:8,padding:"1.5rem",cursor:"pointer",transition:"all .3s",
+                  position:"relative",overflow:"hidden",
+                  transform:hover===r.id?"translateY(-4px)":"none",
+                  boxShadow:hover===r.id?"0 4px 6px rgba(0,0,0,.3)":"none"
+                }}>
+                <div style={{position:"absolute",top:0,left:0,right:0,height:4,background:`linear-gradient(90deg,${T.primary},${T.secondary})`,transform:hover===r.id?"scaleX(1)":"scaleX(0)",transformOrigin:"left",transition:"transform .3s"}}/>
+                <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:".75rem"}}>
+                  <h3 style={{fontSize:"1.1rem",fontWeight:600,flex:1,marginRight:".5rem"}}>{r.t}</h3>
+                  <span style={{display:"inline-block",padding:".2rem .6rem",borderRadius:12,fontSize:".75rem",fontWeight:600,textTransform:"uppercase",whiteSpace:"nowrap",background:SS[r.st]?.bg||"rgba(59,130,246,.2)",color:SS[r.st]?.color||"#93c5fd"}}>{r.st}</span>
+                </div>
+                <div style={{display:"flex",justifyContent:"space-between",fontSize:".85rem",color:T.textMuted,marginBottom:".75rem"}}>
+                  <span style={{color:TC[r.tp]||T.textMuted}}>{r.tp}</span>
+                  <span>Due: {r.dd}</span>
+                </div>
+                <p style={{color:T.textMuted,fontSize:".9rem",lineHeight:1.5,marginBottom:".75rem"}}>{r.desc}</p>
+                <div style={{display:"flex",gap:".5rem",flexWrap:"wrap"}}>
+                  <span style={{background:"rgba(124,58,237,.25)",color:"#d8b4fe",padding:".2rem .5rem",borderRadius:4,fontSize:".78rem"}}>{r.tg}</span>
+                  <span style={{background:"rgba(124,58,237,.25)",color:"#d8b4fe",padding:".2rem .5rem",borderRadius:4,fontSize:".78rem"}}>{r.tm}</span>
+                  <span style={{background:"rgba(251,191,36,.15)",color:"#fbbf24",padding:".2rem .5rem",borderRadius:4,fontSize:".78rem"}}>P: {r.pr}</span>
+                </div>
+              </div>
+            ))}
+            {filtered.length===0 && <div style={{gridColumn:"1/-1",textAlign:"center",color:T.textMuted,padding:"3rem"}}>No requests found.</div>}
+          </div>
+        </div>}
+
+        {/* DIRECTORY */}
+        {tab==="directory" && <div>
+          <h2 style={{fontSize:"1.5rem",fontWeight:700,marginBottom:".5rem"}}>Team Directory</h2>
+          <p style={{color:T.textMuted,marginBottom:"2rem"}}>Contact the right team for your request. Each has a dedicated Monday.com intake board.</p>
+          <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(280px,1fr))",gap:"1.5rem"}}>
+            {teams.map((t,i)=>(
+              <div key={i} style={{background:T.surfaceLight,border:`2px solid ${T.border}`,borderRadius:8,padding:"1.5rem",textAlign:"center"}}>
+                <div style={{width:60,height:60,margin:"0 auto 1rem",borderRadius:"50%",background:`linear-gradient(135deg,${T.primary},${T.secondary})`,display:"flex",alignItems:"center",justifyContent:"center",fontSize:"1.5rem"}}>{t.ic}</div>
+                <h3 style={{fontSize:"1.05rem",fontWeight:600,marginBottom:".25rem"}}>{t.n}</h3>
+                <p style={{color:T.textMuted,fontSize:".85rem",marginBottom:".25rem"}}>{t.m} Â· Lead: <strong style={{color:T.text}}>{t.lead}</strong></p>
+                <p style={{color:T.textMuted,fontSize:".83rem",lineHeight:1.4,marginBottom:"1rem"}}>{t.focus}</p>
+                <button style={{background:T.primary,color:"#fff",border:"none",borderRadius:8,padding:".5rem 1rem",fontSize:".85rem",fontWeight:600,cursor:"pointer"}}>Submit Request</button>
+              </div>
+            ))}
+          </div>
+        </div>}
+
+        {/* GLOSSARY */}
+        {tab==="glossary" && <div>
+          <h2 style={{fontSize:"1.5rem",fontWeight:700,marginBottom:".5rem"}}>Glossary</h2>
+          <p style={{color:T.textMuted,marginBottom:"2rem"}}>Key terms and definitions used across our digital marketing workflows.</p>
+          <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(320px,1fr))",gap:"1.5rem"}}>
+            {glossary.map((g,i)=>(
+              <div key={i} style={{background:T.surfaceLight,borderLeft:`4px solid ${T.primary}`,borderRadius:8,padding:"1.5rem"}}>
+                <div style={{fontSize:"1rem",fontWeight:600,color:T.accent,marginBottom:".5rem"}}>{g.t}</div>
+                <div style={{color:T.textMuted,fontSize:".9rem",lineHeight:1.5}}>{g.d}</div>
+              </div>
+            ))}
+          </div>
+        </div>}
+      </div>
+
+      {/* MODAL */}
+      {sel && <div onClick={e=>{if(e.target===e.currentTarget)setSel(null)}} style={{position:"fixed",top:0,left:0,right:0,bottom:0,background:"rgba(0,0,0,.6)",zIndex:1000,display:"flex",alignItems:"center",justifyContent:"center"}}>
+        <div style={{background:T.surfaceLight,border:`2px solid ${T.border}`,borderRadius:8,maxWidth:680,width:"95%",maxHeight:"85vh",overflowY:"auto",padding:"2rem"}}>
+          <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:"1.5rem",paddingBottom:"1rem",borderBottom:`2px solid ${T.border}`}}>
+            <h2 style={{fontSize:"1.4rem",fontWeight:700}}>{sel.t}</h2>
+            <button onClick={()=>setSel(null)} style={{background:"none",border:"none",color:T.textMuted,fontSize:"1.5rem",cursor:"pointer"}}>&times;</button>
+          </div>
+          <div style={{display:"flex",flexDirection:"column",gap:"1.25rem"}}>
+            {[
+              {l:"Type",v:sel.tp,c:TC[sel.tp]},
+              {l:"Status",v:sel.st.toUpperCase(),c:SS[sel.st]?.color},
+              {l:"Description",v:sel.desc},
+              {l:"Owner",v:sel.owner},
+              {l:"Team",v:sel.tm},
+              {l:"Priority",v:sel.pr},
+              {l:"Due Date",v:sel.dd},
+              {l:"Escalation Path",v:sel.escalation},
+            ].map((r,i)=>(
+              <div key={i}>
+                <div style={{fontSize:".78rem",color:T.textMuted,textTransform:"uppercase",letterSpacing:".5px",marginBottom:".2rem"}}>{r.l}</div>
+                <div style={{fontSize:"1rem",color:r.c||T.text,fontWeight:r.l==="Status"?600:400}}>{r.v}</div>
+              </div>
+            ))}
+
+            {/* SLA */}
+            {sel.sla && <div>
+              <div style={{fontSize:".78rem",color:T.textMuted,textTransform:"uppercase",letterSpacing:".5px",marginBottom:".75rem"}}>SLA Turnaround</div>
+              <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:".75rem"}}>
+                {Object.entries(sel.sla).map(([k,v])=>(
+                  <div key={k} style={{background:T.surface,borderRadius:8,padding:".75rem",textAlign:"center"}}>
+                    <div style={{fontSize:".72rem",color:T.textMuted,textTransform:"uppercase",marginBottom:".25rem"}}>{k}</div>
+                    <div style={{fontSize:".9rem",fontWeight:600,color:k==="critical"?T.error:k==="urgent"?T.warning:T.success}}>{v}</div>
+                  </div>
+                ))}
+              </div>
+            </div>}
+
+            {/* RACI */}
+            {sel.raci && <div>
+              <div style={{fontSize:".78rem",color:T.textMuted,textTransform:"uppercase",letterSpacing:".5px",marginBottom:".75rem"}}>RACI Matrix</div>
+              <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:".5rem"}}>
+                {Object.entries(sel.raci).map(([k,v])=>{
+                  const labels={r:"Responsible",a:"Accountable",c:"Consulted",i:"Informed"};
+                  const colors={r:T.primary,a:T.accent,c:T.warning,i:T.textMuted};
+                  return <div key={k} style={{background:T.surface,borderRadius:8,padding:".75rem"}}>
+                    <div style={{fontSize:".72rem",color:colors[k],textTransform:"uppercase",fontWeight:600,marginBottom:".2rem"}}>{labels[k]}</div>
+                    <div style={{fontSize:".88rem",color:T.text}}>{v}</div>
+                  </div>
+                })}
+              </div>
+            </div>}
+
+            <div style={{display:"flex",gap:"1rem",marginTop:".5rem"}}>
+              <button style={{background:T.primary,color:"#fff",border:"none",borderRadius:8,padding:".75rem 1.5rem",fontSize:".95rem",fontWeight:600,cursor:"pointer",textTransform:"uppercase",letterSpacing:".5px"}}>Route to Monday.com</button>
+              <button onClick={()=>setSel(null)} style={{background:T.surface,border:`2px solid ${T.border}`,color:T.text,borderRadius:8,padding:".75rem 1.5rem",fontSize:".95rem",fontWeight:600,cursor:"pointer"}}>Close</button>
+            </div>
+          </div>
+        </div>
+      </div>}
+    </div>
+  );
+}
+
+ReactDOM.render(<App/>, document.getElementById('root'));
+</script>
+</body>
+</html>
